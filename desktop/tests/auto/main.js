@@ -1,0 +1,18 @@
+// Choosing Enriching Our Worship 1 gets the book by itself. The stub server here is slow, and can be switched off.
+const { app, dialog, shell, net, BrowserWindow } = require('electron'), http = require('http'), fs = require('fs'), path = require('path'); if (process.env.AS_MAC) Object.defineProperty(process, 'platform', { value: 'darwin' });
+const T = process.env.AS_MAC ? 'mac' : 'win', port = +process.env.PORT, W = t => new Promise(r => setTimeout(r, t)); let mode = 'cut', up = process.env.RUN === '1' ? false : true, hits = 0;
+http.createServer((q, r) => { hits++; if (!up) { if (mode === 'cut') return q.socket.destroy(); if (mode === 'page') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<html>Sign in</html>'); } r.writeHead(+mode); return r.end(); } setTimeout(() => { r.writeHead(200, { 'content-type': 'application/pdf' }); r.end(fs.readFileSync(process.env.BOOK)); }, 1500); }).listen(port);
+process.env.BULLETIN_EOW = `http://127.0.0.1:${port}/eow.pdf`; let answers = []; dialog.showMessageBox = async (w, o) => { console.log(T, 'POPUP', o.message, '/', o.detail.split('\n')[0], '/', o.buttons.join(', ')); return { response: answers.length ? answers.shift()() : 1 }; };
+shell.openPath = async () => ''; dialog.showSaveDialog = async (w, o) => ({ filePath: process.env.OUT + '/' + path.basename(o.defaultPath) });
+require(process.env.APP + '/main.js');
+app.whenReady().then(async () => { await W(2500); const w = BrowserWindow.getAllWindows()[0], js = s => w.webContents.executeJavaScript(s), log = (...a) => console.log(T + process.env.RUN, ...a); w.webContents.on('console-message', (e, l, m) => l > 2 && console.log(T, 'ERR', m));
+  const set = (id, v) => js(`(()=>{const e=document.getElementById('${id}');e.focus();e.value='${v}';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))})()`), box = () => js("(document.querySelector('#eowtell')?.textContent||'')+' | button: '+(document.querySelector('[data-eow]')?.textContent||'none')+' | ready: '+!!document.querySelector('[data-noeow]')+' | rite '+document.getElementById('rite').value"), cites = () => js("[...document.querySelectorAll('#paper h4')].map(e=>e.textContent).filter(t=>/EOW 1/.test(t)).length+' EOW parts'");
+  if (process.env.RUN === '1') {
+    await set('date', '2028-02-06'); await set('rite', 'e'); await W(1500); log('offline:', await box(), await cites(), 'asked', hits); const h = hits; await set('church', 'Saint Test'); await W(800); log('no repeats by itself:', hits === h);
+    for (const m of ['404', '503', 'page']) { mode = m; await js("document.querySelector('[data-eow]').click()"); await W(600); }
+    await net.fetch('http://nothing.invalid/').catch(e => log('raw', e.name, e.message)); mode = '503'; answers = [() => { up = true; return 0; }]; // the pop-up's own Try again
+    await js("document.querySelector('[data-eow]').click()"); await W(600); log('waiting:', await box()); await js("document.getElementById('church').focus();document.getElementById('church').setSelectionRange(3,3)"); await js("document.querySelector('[data-file=booklet]').click()"); await W(7000);
+    log('done:', await box(), await cites(), 'still typing in:', await js("document.activeElement.id+' '+document.activeElement.selectionStart"), '|', await js("document.querySelector('#msg').textContent"));
+    await js("document.querySelector('[data-noeow]').click()"); await W(1500); log('removed:', await box(), 'asked', hits);
+    await set('rite', 'e'); await W(700); log('chosen again:', await box()); app.exit(); return; } // closed before it arrives
+  log('reopened:', await box()); await W(4500); log('then:', await box(), await cites(), 'asked', hits); app.exit(); });

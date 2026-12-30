@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Episcopal bulletin maker</title>
+<meta name="claude:search" content="A form that makes Sunday and holiday bulletins for Episcopal churches using Holy Eucharist Rite One or Rite Two, Ash Wednesday, Maundy Thursday, Good Friday, Holy Saturday and the Easter Vigil, and bulletins for funerals, weddings and baptisms, from the 1979 Book of Common Prayer. Pick a date and it fills in the church day, collect, readings and seasonal wording, checks the Prayer Book rules, prints the psalm and lessons in full, suggests hymns for each Sunday, finds other lessons and hymns by verse, number or words, adds a holly border for Christmas or a lily border for Easter, shows a live preview, and makes a fold-up PDF booklet, a large print PDF or fold-up large print booklet, or a Word file. White page with a rubric red band. Also called a church program or order of service generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+@font-face{font-family:Garamond Print;src:url(fonts/garamond-regular.ttf)}
+@font-face{font-family:Garamond Print;font-weight:700;src:url(fonts/garamond-bold.ttf)}
+@font-face{font-family:Garamond Print;font-style:italic;src:url(fonts/garamond-italic.ttf)}
+@font-face{font-family:Fondamento;src:url(fonts/fondamento.ttf)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1214);--ink:light-dark(#22191a,#f3e9e9);--soft:light-dark(#6a5a5c,#c0aeb0);--red:light-dark(#b3142b,#ff8290);--band:light-dark(#b3142b,#6d0f1d);--line:light-dark(#decfd1,#4a363a);--field:light-dark(#fff,#281b1e);--desk:light-dark(#f3e6e7,#120b0d);--chip:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+#top{background:var(--band);color:#fff;padding:20px 0 22px}
+#top>div{max-width:1240px;margin:auto;padding:0 20px}
+#top p{margin:0}
+h1{font:700 17px/1.3 "Source Sans 3",sans-serif;margin:0 0 10px}
+#dayname{font:700 clamp(27px,4.6vw,44px)/1.1 "Libre Caslon Text",Georgia,serif;text-wrap:balance}
+#dayline{margin-top:8px!important;display:flex;gap:10px;align-items:baseline}
+#dayline::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:var(--chip);transform:translateY(2px)}
+[data-color=purple]{--chip:#6b3fa0}[data-color=green]{--chip:#2f8f4e}[data-color=red]{--chip:#e0301e}[data-color=none]{--chip:transparent}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--field);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#tabs{display:none}
+#bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+#quick{max-width:1240px;margin:auto;padding:0 12px;display:flex;overflow-x:auto;scrollbar-width:none}#quick::-webkit-scrollbar{display:none}
+#quick button{flex:none;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;min-height:46px;padding:8px 11px;white-space:nowrap}#quick button:hover{background:var(--desk)}#quick [aria-current]{border-color:var(--red);color:var(--red)}#quick button:focus-visible{outline-offset:-3px}#quick .far{margin-inline-start:auto}#folder{display:grid;place-items:center}
+.part,.tools h2,#savebox{scroll-margin-top:60px}
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+#edit{padding:16px 24px 48px 20px}
+#out{background:var(--desk);padding:20px 24px 48px;box-shadow:50vw 0 0 var(--desk)}
+#acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.part{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px}
+.part>summary{font:700 19px/1.3 "Libre Caslon Text",Georgia,serif;padding:14px 0}
+summary::after{content:"+";margin-inline-start:auto;color:var(--red);font:600 24px/1 "Source Sans 3",sans-serif}
+details[open]>summary::after{content:"–"}
+summary::-webkit-details-marker{display:none}
+.part>div{padding-bottom:18px}
+label{display:block;font-weight:600;margin:0 0 14px}
+label input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:4px;font-weight:400;font-size:16px;min-height:44px;padding:9px 11px;border:1px solid light-dark(#a99698,#7a6266);border-radius:6px;background:var(--field)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;line-height:1.45}
+small,.hint{color:var(--soft);font-weight:400;font-size:14px}
+.hint{margin:-6px 0 14px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0 0 10px;padding:12px 0 6px}legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:8px}legend+*{clear:both}
+.site{border-inline-start:3px solid var(--line);padding-inline-start:14px;margin-bottom:16px}.site p{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.time{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px;margin-bottom:12px}.time button{justify-self:start;align-self:end;margin-bottom:14px}.addtime{margin-bottom:16px}
+.crosses{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-bottom:12px}.crosses button{height:72px;padding:9px;display:grid;place-items:center}.crosses svg{height:50px;max-width:46px;fill:currentColor}.crosses span{font-size:14px;font-weight:400}.crosses [aria-pressed=true]{outline:3px solid var(--red);outline-offset:-1px;color:var(--red)}
+.pics{margin-bottom:14px}.pics figure{display:flex;gap:12px;align-items:center;margin:0 0 10px}.pics img{width:96px;max-height:120px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;margin-bottom:6px}
+.tick input{width:22px;height:22px;flex:none;accent-color:#b3142b}
+.cite{margin:0 0 14px}.cite span{display:block;font-weight:600}
+.inner{border-top:1px solid var(--line);margin-bottom:0}.inner[open]{padding-bottom:6px}.inner:last-of-type{margin-bottom:16px;border-bottom:1px solid var(--line)}
+.inner summary b{flex:none}.inner summary span{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hits{list-style:none;margin:0 0 14px;padding:0}.hits button{width:100%;text-align:start;font-weight:400;border-radius:0;border-width:1px 0 0;background:none;padding:9px 2px}.hits button:hover{background:var(--desk)}.hits:empty{margin:0}.hits .hint{margin:8px 0 0}
+.combo{margin-bottom:16px}.combo label{margin-bottom:0}.combo>.hint{margin:6px 0 0}.drop{margin:0;padding:10px 12px;border:1px solid light-dark(#a99698,#7a6266);border-top:0;border-radius:0 0 6px 6px;max-height:360px;overflow-y:auto;background:var(--field)}.drop:empty{display:none}.drop .hint{margin:0 0 8px}.drop .hits{margin:0 0 10px}.drop [aria-current]{font-weight:700;color:var(--red)}.drop .peek{max-height:none}.combo .warn{margin:0}
+input[type=search]{-webkit-appearance:none;appearance:none;padding-inline-start:38px!important;background:var(--field) no-repeat 11px center/18px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23967e81' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7.5' cy='7.5' r='5.5'/%3E%3Cpath d='M12 12l4.5 4.5'/%3E%3C/svg%3E")!important}.gap{margin-top:0}.peek{margin:0 0 10px;font-family:"Garamond Print",Georgia,serif;font-size:18px;line-height:1.35}.find{margin-bottom:16px}.find>button,.find div>button{margin-bottom:14px}.back{margin:-4px 0 12px}
+.warn,.bad{color:var(--red);font-weight:600}
+.pane h2{font:700 21px/1.25 "Libre Caslon Text",Georgia,serif;margin:0 0 10px}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.files button:first-child{background:#b3142b;color:#fff;border-color:#b3142b}
+#ink,#hue{width:auto;margin:0}
+.inkrow{display:flex;gap:10px;align-items:center;margin:12px 0 0}
+#huebox .hint{margin-top:5px}
+#note{display:none}
+#msg{min-height:24px;margin:8px 0 0}
+.checks,#saved{list-style:none;padding:0;margin:0 0 24px}
+.checks li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.checks em{color:var(--soft);font-size:14px}
+.checks .fix b,.checks .look b{color:var(--red)}.checks .ok b{color:var(--soft);font-weight:400}.checks p{margin:2px 0 0;display:flex;gap:18px}.checks button{border:0;background:none;padding:6px 0;color:var(--red);text-decoration:underline;text-underline-offset:3px}.checks .ok button{color:var(--soft)}
+#proof{width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}#proof-say{margin:6px 0 10px}#proof .checks{margin:0}
+#tally{margin:-4px 0 10px}
+#savebox{margin-top:24px}
+#saved li{display:flex;gap:8px;padding:4px 0}#saved [data-open]{flex:1;text-align:start;font-weight:400}#saved .none{color:var(--soft)}
+[data-ink=black],[data-ink=day]{--print:#111}
+#paper{background:#fff;color:#111;color-scheme:light;max-width:620px;margin:16px auto 28px;padding:clamp(20px,5vw,48px);font:18px/1.35 "Garamond Print",Garamond,Georgia,serif;box-shadow:0 1px 3px #0003,0 10px 34px #6d0f1d2b}
+#paper p{margin:0 0 7px}#paper h3,#paper h4,#paper h2{margin:0}
+.cover{text-align:center;border:1.5px solid var(--head);padding:44px 18px 34px;margin-bottom:28px}
+.cover h2{font-size:32px!important;font-family:inherit!important;line-height:1.1}.cover h3{font-size:25px;line-height:1.15;color:var(--head);margin-bottom:6px!important;text-wrap:balance}
+.cover .wel{font-style:italic;margin-top:14px!important}
+.cross{display:block;margin:34px auto 30px;height:110px;fill:var(--head)}.cross:empty{height:20px}.cross svg{height:100%;max-width:130px}.art{display:block;margin:30px auto;max-width:80%;max-height:220px}.cover .site2{margin-top:10px!important;line-height:1.25}
+.score{display:block;width:100%;margin:6px auto 8px}.psalm{display:grid;grid-template-columns:26px minmax(0,1fr);gap:3px 0;margin-bottom:8px}.psalm span{font-size:14px;padding-top:3px}#paper .psalm p{margin:0}.psalm .say{font-weight:700}
+.sec{text-align:center;font-size:25px;color:var(--head);padding:22px 0 6px}
+#paper h4{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;font-size:19px;padding-top:13px}#paper h4 span{color:var(--head)}#paper h4 em{font-weight:400;font-size:16.5px}
+.sec{display:flex;justify-content:center;align-items:center;gap:12px}.sec svg{flex:none;width:44px;overflow:visible}
+#paper:not([data-fest=""]) .sec{font-family:Fondamento,Garamond,serif;font-weight:400;font-size:29px;line-height:1.15;color:var(--fest)}#paper:not([data-fest=""]) h4 span{color:var(--fest)}
+.cover.fest{position:relative;border:0;padding:86px clamp(44px,14%,74px) 78px}.frame{position:absolute;inset:0;width:100%;height:100%}.cover.fest h2,.cover.fest h3{font-family:Fondamento,Garamond,serif!important;font-weight:400;color:var(--fest)}.cover.fest h3{font-size:clamp(32px,7vw,39px)}.cover.fest .cross{fill:var(--fest);margin:26px auto 20px}.line{font:400 21px/1.25 Fondamento,Garamond,serif;color:var(--fest);margin-bottom:12px!important}.over{font-size:19px;margin-bottom:0!important}
+.logo{display:block;margin:0 auto 14px;max-width:80%;max-height:130px}.clergy{margin-top:12px!important;line-height:1.3}#where{margin:0 0 14px}#where p{margin:0 0 8px;overflow-wrap:anywhere}#where div{display:flex;flex-wrap:wrap;gap:8px}
+#fold{margin-bottom:8px;width:100%}
+[data-tabs=off] #bar{position:static}[data-tabs=off] :is(.part,.tools h2,#savebox){scroll-margin-top:12px}
+#pin{display:flex;align-items:center;gap:6px}
+@media(min-width:861px){#edit{position:sticky;top:49px;align-self:start;height:calc(100vh - 49px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--soft) transparent}[data-tabs=off] #edit{top:0}.part{scroll-margin-top:0!important}
+[data-side=off] #edit{display:none}[data-side=off] main{grid-template-columns:minmax(0,1fr)}[data-side=off] #out{display:flex;flex-direction:column;box-shadow:50vw 0 0 var(--desk),-50vw 0 0 var(--desk)}[data-side=off] #paper{order:-1;width:100%;max-width:720px}}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:18px 20px 20px;box-shadow:0 20px 70px #0008}dialog::backdrop{background:#1b1214b8}dialog h2{font:700 21px/1.25 "Libre Caslon Text",Georgia,serif;margin:0}
+.modes{display:flex}.modes button{border-radius:0;font-size:15px}.modes button:first-child{border-radius:6px 0 0 6px}.modes button:last-child{border-radius:0 6px 6px 0;border-inline-start:0}.modes [aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--bg)}.go{background:#b3142b;color:#fff;border-color:#b3142b}
+#picedit{width:min(600px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}#picedit .modes{margin:12px 0}#picedit input[type=range]{display:block;width:100%;min-height:32px;padding:0;margin:0;border:0;background:none;accent-color:#b3142b}#picedit label{margin-bottom:4px}#picedit output{float:right;font-weight:400;color:var(--soft)}#picedit .hint{margin:8px 0}.cuts{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#pe-size label:not(.tick){display:grid;grid-template-columns:62px minmax(0,1fr) 124px;align-items:center;gap:0 10px}#pe-size output{grid-column:3;grid-row:1;text-align:end}#pe-size input[type=range]{grid-column:2;grid-row:1}.ends{position:sticky;bottom:-20px;margin-bottom:-20px;padding:10px 0 16px;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}.ends button:first-child{margin-inline-end:auto}#pe-msg{margin:6px 0 0}
+#pe-stage{position:relative;height:min(48vh,460px);background:var(--desk);overflow:hidden;touch-action:none;user-select:none}#pe-col,#pe-box{position:absolute;left:50%;top:calc(50% + 8px);transform:translate(-50%,-50%)}#pe-col{background:#fff;outline:1.5px dashed #a99698}#pe-clip{position:absolute;inset:0;overflow:hidden;background:#fff}#pe-img{position:absolute;max-width:none}#pe-marks{position:absolute;outline:2px solid #b3142b}.cropping #pe-marks{box-shadow:0 0 0 2000px #0009;cursor:move}.cropping .turn{display:none}
+.grip{position:absolute;width:32px;height:32px;margin:-16px;display:grid;place-items:center}.grip::before{content:"";width:13px;height:13px;background:#fff;border:2px solid #b3142b;border-radius:2px}.grip.n,.grip.s{left:50%}.grip.e,.grip.w{top:50%}.grip.nw,.grip.w,.grip.sw{left:0}.grip.ne,.grip.e,.grip.se{left:100%}.grip.nw,.grip.n,.grip.ne{top:0}.grip.sw,.grip.s,.grip.se{top:100%}.grip.n,.grip.s{cursor:ns-resize}.grip.e,.grip.w{cursor:ew-resize}.grip.nw,.grip.se{cursor:nwse-resize}.grip.ne,.grip.sw{cursor:nesw-resize}.grip.turn{left:50%;top:-28px;cursor:grab}.grip.turn::before{border-radius:50%;background:#b3142b}
+#foldview{width:calc(100vw - 24px);max-width:1280px;height:calc(100dvh - 24px);max-height:none;padding:14px 18px}#foldview[open]{display:flex;flex-direction:column;gap:10px}.fvtop,.fvend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.fvtop #fv-close{margin-inline-start:auto}.fvtop select{width:auto;margin:0}.fvend{justify-content:space-between}#fv-turn{display:flex;gap:12px;align-items:center}#fv-where{min-width:150px;text-align:center}[data-how=sheets] #fv-turn{display:none}#fv-msg{margin:0}
+#fv-stage{flex:1;min-height:0;background:var(--desk);display:grid;place-items:center;perspective:2400px;overflow:hidden;cursor:pointer}[data-how=sheets] #fv-stage{overflow-y:auto;display:block;padding:20px;cursor:default}
+#fv-book{position:relative;transition:transform .7s ease;transform-style:preserve-3d}.leaf{position:absolute;inset:0 0 0 50%;transform-origin:0 50%;transition:transform .7s ease;transform-style:preserve-3d}.side{position:absolute;inset:0;backface-visibility:hidden;background:#fff;box-shadow:0 2px 14px #0003}.side canvas,.flat canvas{display:block;width:100%;height:100%}.side.under{transform:rotateY(180deg)}.side::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000002e,#0000000d 5%,transparent 14%)}.side.under::after{background:linear-gradient(270deg,#0000002e,#0000000d 5%,transparent 14%)}
+#fv-sheets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;max-width:1150px;margin:auto}#fv-sheets figure{margin:0}.flat{display:grid;grid-template-columns:1fr 1fr;background:#fff;box-shadow:0 2px 14px #0003;position:relative}.flat canvas{height:auto}.flat::after{content:"";position:absolute;inset:0 50% 0 auto;border-inline-end:1.5px dashed #a99698}#fv-sheets figcaption{text-align:center;margin-top:6px;font-weight:600}
+@media(prefers-reduced-motion:reduce){#fv-book,.leaf{transition:none}}
+.cut{display:block!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.two{display:flex;flex-wrap:wrap;gap:8px}
+hr.back{border:0;border-top:1px solid #999;margin:34px 0 6px}
+.rub{font-style:italic;color:var(--print,#b3142b);font-size:16.5px}.rub.plain{color:#333}
+.ppl,dd.say{font-weight:700}.ppl,.ind{padding-inline-start:18px}.sm{font-size:14.5px}.mid{text-align:center}
+#paper dl{display:grid;grid-template-columns:80px minmax(0,1fr);gap:3px 6px;margin:0 0 8px}#paper dl.wide{grid-template-columns:130px minmax(0,1fr)}
+#paper dt{font-style:italic;font-size:16.5px}#paper dd{margin:0}#paper dd.only{grid-column:2}
+#paper ul{margin:4px 0 10px;padding-inline-start:20px}
+@media(max-width:860px){
+ #note{display:block;margin:8px 0 0}#note:empty{display:none}
+ #tabs{display:flex;border-bottom:1px solid var(--line)}#quick .far,#quick #side{display:none}[data-view=see] #quick,[data-view=files] #quick{display:none}.part,.tools h2,#savebox{scroll-margin-top:112px}
+ #tabs button{flex:1;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;min-height:50px;padding:8px 4px}#tabs [aria-pressed=true]{border-color:var(--red);color:var(--red)}
+ main{display:block}#edit{padding:12px 16px 40px}#out{padding:18px 12px 40px;box-shadow:none}
+ [data-view=edit] #out,[data-view=see] #edit,[data-view=see] .tools,[data-view=files] #edit,[data-view=files] #paper{display:none}
+ .tools{padding:0 4px}
+}
+</style></head>
+<body data-view="edit" data-color="none">
+<header id="top"><div><h1>Episcopal bulletin maker</h1><p id="dayname">Loading…</p><p id="dayline"></p></div></header>
+<div id="bar"><nav id="tabs" aria-label="View"><button type="button" data-tab="edit" aria-pressed="true">Fill in</button><button type="button" data-tab="see" aria-pressed="false">Preview</button><button type="button" data-tab="files" aria-pressed="false">Print</button></nav><nav id="quick" aria-label="Go to a section"></nav></div>
+<main>
+<section id="edit" aria-label="Fill in">
+ <div id="acts"><button type="button" id="mine">Start my own</button><button type="button" id="next">Copy to next Sunday</button></div>
+ <p id="note" role="status"></p>
+ <form id="fields" onsubmit="return false"></form>
+</section>
+<section id="out" class="pane" aria-label="Your bulletin">
+ <div class="tools">
+  <h2>Print</h2>
+  <button type="button" id="fold" disabled>See it printed and folded</button>
+  <div class="files"><button type="button" data-file="booklet" disabled>Booklet to fold</button><button type="button" data-file="pages" disabled>PDF for phones</button><button type="button" data-file="fold18" disabled>Large print booklet to fold</button><button type="button" data-file="fold17" disabled>Large print booklet, 11 × 17 paper</button><button type="button" data-file="large" disabled>Large print, full pages</button><button type="button" data-file="word" disabled>Word file</button></div>
+  <label class="inkrow" for="ink">Headings in <select id="ink"><option value="black">black</option><option value="red">red</option><option value="day">the color of the day</option></select></label>
+  <div id="huebox" hidden><label class="inkrow" for="hue">Color for this day <select id="hue"></select></label><p class="hint">Your choice stays for the season. Rose and black apply to this day only.</p></div>
+  <p id="nodl" class="hint" style="margin-top:8px">Getting downloads ready…</p>
+  <p id="msg" role="status"></p>
+  <h2 style="margin-top:14px">Proofreader</h2><p id="tally" role="status"></p><p class="hint">It checks dates, names, hymns, lessons and Prayer Book rules on this device, with no connection. It does not check spelling, so read the bulletin yourself before you print. <span id="against"></span></p><ul id="checks" class="checks"></ul>
+  <div id="savebox" hidden><h2>Saved bulletins</h2><p class="hint" style="margin-top:0">Only you can see these. Saving again for the same date replaces the earlier copy.</p><div id="where" hidden></div><button type="button" id="save">Save this bulletin</button><ul id="saved"></ul></div>
+ </div>
+ <article id="paper" aria-label="Preview"></article>
+</section>
+</main>
+<script src="data.js"></script><script src="calendar.js"></script><script src="bible.js"></script><script src="cross.js"></script><script src="book.js"></script><script src="music.js"></script><script src="design.js"></script><script src="offices.js"></script><script src="office.js"></script><script src="occasions.js"></script><script src="occasion.js"></script><script src="rite.js"></script><script src="proof.js"></script><script src="print.js"></script><script src="view.js"></script><script src="ownbible.js"></script><script src="eow.js"></script><script src="lectpage.js"></script><script src="app.js"></script>
+</body></html>

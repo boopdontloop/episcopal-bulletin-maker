@@ -1,0 +1,7 @@
+node_modules/
+out/
+mac/
+desktop/src/page/
+*.zip
+*.exe
+.DS_Store

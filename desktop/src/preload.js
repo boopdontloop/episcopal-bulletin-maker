@@ -1,0 +1,2 @@
+const { contextBridge, ipcRenderer: r } = require('electron');
+contextBridge.exposeInMainWorld('desk', { list: () => r.invoke('list'), put: (id, d) => r.invoke('put', id, d), del: id => r.invoke('del', id), pic: (b, t) => r.invoke('pic', b, t), save: (n, b) => r.invoke('save', n, b), folder: () => r.invoke('folder'), where: () => r.invoke('where'), change: back => r.invoke('change', back), lectionary: url => r.invoke('lectionary', url), eow: () => r.invoke('eow'), onGo: f => r.on('go', (e, id) => f(id)) });

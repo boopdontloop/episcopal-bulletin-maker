@@ -1,0 +1,6 @@
+const fs=require('fs');const P=require('path').join(__dirname,'../../page/');
+eval(['data','calendar','bible','cross','book','music','design','offices','office','occasions','occasion','rite'].map(f=>fs.readFileSync(P+f+'.js','utf8')).join('\n')+`
+const n=x=>x.toLowerCase().replace(/[’'‘]/g,'').replace(/[^a-z]+/g,' ').trim();const B=n(fs.readFileSync(process.argv[2],'utf8'));
+let bad=0,c=0;const walk=o=>{if(typeof o==='string'){for(const part of o.split(/\\n+/)){const q=n(part);if(q.length>8){c++;if(!B.includes(q)){bad++;{const w=q.split(' '),m=[];for(let i=0;i+4<=w.length;i++)if(!B.includes(w.slice(i,i+4).join(' ')))m.push(w.slice(i,i+4).join(' '));const at=m[0]?B.indexOf(w.slice(Math.max(0,w.indexOf(m[0].split(' ')[0])-3),w.indexOf(m[0].split(' ')[0])+2).join(' ')):-1;console.log('?',m.slice(0,4).join(' | '),' ~ ',at>0?B.slice(at,at+75):'')}}}}}else if(o&&typeof o==='object')Object.values(o).forEach(walk)};
+[R1,ASH,MAUNDY,GOODFRI,VIGIL].forEach(walk);ANTHEMS.forEach(a=>walk(a.rows));Object.values(RITES).forEach(r=>{const{name,pg,...x}=r;walk(x)});for(const k in DAYS)walk([...DAYS[k].trad,...DAYS[k].collects].map(x=>x.replace(/ through Jesus Christ.*| who (lives|liveth|livest).*/,'')));
+console.log(c,'lines',bad,'not found');`);

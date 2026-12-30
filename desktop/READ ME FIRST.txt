@@ -1,0 +1,15 @@
+Episcopal Bulletin Maker 1.4.1 for Windows 10 and 11 (64-bit)
+
+1. If you have not already, right-click the zip file and choose Extract All. The program does not run from inside the zip.
+2. Open this folder and double-click "Episcopal Bulletin Maker".
+3. If Windows says it protected your PC, click More info, then Run anyway.
+
+Nothing else needs to be installed. Keep all the files in this folder together.
+To make a desktop icon, right-click the program and choose to create a shortcut.
+
+Your bulletins are kept in Documents, in the folder Episcopal Bulletins. To change that, click Saved, then Change folder.
+The folder icon next to Print opens it.
+
+The program works without the internet. It goes online only when you press Get this day's lessons (lectionarypage.net), and once when you choose Enriching Our Worship 1, to get the free book (episcopalcommonprayer.org).
+
+Updating from an older version? Close the old program and delete its old folder. Your saved bulletins are copied to Documents the first time you open this version.

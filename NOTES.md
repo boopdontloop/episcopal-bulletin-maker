@@ -1,0 +1,29 @@
+# Episcopal bulletin maker
+- `page/`: the app, plain HTML and scripts. `calendar.js` church year, `rite.js` Rite One and Rite Two order, holy day services and rule checks, `print.js` PDF and Word files, `app.js` form, `data.js` collects and reading citations.
+- `source/`: `build_data.py` makes `page/data.js` from `collects-contemporary.txt` and `lectionary.txt`.
+  `cd source && python3 -I build_data.py collects-contemporary.txt lectionary.txt ../page/data.js collects-traditional.txt`
+- `source/tests/`: `node source/tests/calendar.js` and `node source/tests/rules.js`.
+- `sample/`: a finished bulletin for December 27, 2026, with invented church and people.
+- Libraries: pdf-lib 1.17.1, @pdf-lib/fontkit 1.1.1, docx 8.5.0. Font: EB Garamond (SIL Open Font License).
+- `page/texts/`: `psalter.json` (BCP psalms and canticles, from a Prayer Book PDF), `kjv.json` (from the CCEL KJV PDF, verse text only), `asv.json` and `web.json` (public domain text from the npm packages holy-bible and world-english-bible), `hymns.json` (Hymnal 1982 numbers and first lines only). These hold only the verses the calendar uses; the `-full.json` files hold every book and load only when someone searches or picks another lesson. Half-verse splits (9a, 9b) were set by hand: the 4th value of a verse is the split position.
+- `bible.js` turns citations into text, `cross.js` holds the ten cross designs.
+- `source/texts-build/`: the one-time scripts that made `page/texts/` (they expect the PDFs' text in /tmp; order: cites.js, ps, kjv, hym, fin, fix, fix2, fix3).
+- `node source/tests/texts.js` checks every lesson and psalm in every translation.
+- Images are kept with the page (assets capability); a bulletin stores `id|width|height`.
+- Not built in on purpose: NASB, NKJV and other copyrighted Bibles, and Hymnal 1982 words and music.
+- Not built yet: Confirmation and Reception, the Great Litany, Order of Worship for the Evening, EOW 1 Forms A and B.
+- `book.js` (Rite One, Ash Wednesday, Maundy Thursday, Good Friday and Vigil texts) is made by `python3 -I source/build_book.py <Prayer Book text> page/book.js`.
+- `node source/tests/search.js` checks lesson and hymn search. `DUMP=2027-03-26,2 node source/tests/rules.js` prints one service as text (date, rite). `prayer-book.js` compares the built-in texts with the Prayer Book text (its misses are running heads in the PDF text).
+- `sample/` also has Ash Wednesday, Good Friday and Easter Vigil 2027.
+- `design.js` draws the Christmas and Easter cover borders and title sprigs as SVG paths; preview, PDF and Word share them. Display face: Fondamento (SIL Open Font License), `fonts/fondamento.ttf`.
+- Print kinds in `print.js`: booklet, pages, large, fold18 (18 point booklet on letter paper), fold17 (18 point booklet on 11 x 17), word.
+- `music.js` holds the hymn suggestions: a list per holy day and season (Years A, B, C), a sequence hymn matched to each Gospel, and rotating pools. They are Claude's picks from Hymnal 1982 titles, not an official list. `node source/tests/music.js` checks them (SHOW=1 lists all).
+- Version 1.4.1 (2026-12-30) adds the marriage and civil blessing services for any couple (authorized for trial use, Resolutions 2018-B012 and 2024-A116; text from www.episcopalcommonprayer.org, which prints no copyright notice or reuse terms).
+- Version 1.4.0 (2026-12-30) added the proofreader, funerals, weddings, baptisms, Holy Saturday, and covers for Advent, Lent, Pentecost and All Saints.
+- `occasions.js` (texts) and `occasion.js` (order, form, checks) hold funerals, weddings, baptisms and Holy Saturday.
+- `offices.js` (Morning and Evening Prayer texts) is made by `source/build_offices.py`; `office.js` puts the services together. `node source/tests/offices.js` checks them.
+- `eow.js` reads Enriching Our Worship 1 from the Episcopal Church's free PDF on the user's device. `ownbible.js` does the same with the user's NRSV PDF (web and one-file). `lectpage.js` reads one day's page from lectionarypage.net. None of those texts may go into this folder or a build.
+- `view.js` is the image editor, folded booklet view, unstick and hide controls.
+- `source/tests/random-browser.js` presses every control at random. `desktop/tests/` tests the packed programs (APP is the unpacked app.asar folder).
+- `proof.js` is the proofreader: it checks typed dates, named days, times, names, hymn numbers and pasted lessons, and compares with earlier bulletins. Rules of the Prayer Book stay in `check()` in `rite.js`. A new kind of service that adds typed fields should add them to the lists T and ROLE in `proof.js`. `node source/tests/proof.js` plants mistakes and checks clean bulletins (SHOW=1 lists the messages); `proof-browser.js` tries it in Chrome.
+- `occasions.js` (burial, marriage, baptism and Holy Saturday texts) is made by `python3 -I source/build_occasions.py <Prayer Book text> page/occasions.js`. `occasion.js` puts these services together: their days, lessons, hymns (Claude's picks), covers and checks. `source/texts-build/occasions.py <texts folder>` added their verses. `node source/tests/occasions.js` checks them; `DUMP=funeral` (or wedding, baptism) prints one.

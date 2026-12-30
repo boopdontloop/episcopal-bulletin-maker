@@ -1,0 +1,3 @@
+{"appId":"app.bulletinmaker.episcopal","productName":"Episcopal Bulletin Maker","electronVersion":"45.8.2","directories":{"app":"src","output":"out","buildResources":"build"},"npmRebuild":false,"compression":"normal","electronLanguages":["en-US"],
+"win":{"target":[{"target":"nsis","arch":["x64"]}],"icon":"build/icon.png","artifactName":"Episcopal-Bulletin-Maker-Windows-Setup.${ext}"},
+"nsis":{"oneClick":true,"perMachine":false,"createDesktopShortcut":"always","shortcutName":"Episcopal Bulletin Maker","deleteAppDataOnUninstall":false,"differentialPackage":false}}

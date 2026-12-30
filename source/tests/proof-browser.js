@@ -1,0 +1,32 @@
+// The proofreader in the page, in Chrome with every outside address blocked. PAGE, LIBS and PPTR as in random-browser.js; SHOTS is a folder for screenshots.
+const pp=require(process.env.PPTR||'puppeteer-core'),fs=require('fs'),http=require('http'),path=require('path');const P=process.env.PAGE,L=process.env.LIBS,SH=process.env.SHOTS;
+const types={'.html':'text/html','.js':'text/javascript','.ttf':'font/ttf','.json':'application/json'};
+const srv=http.createServer((q,r)=>{const f=P+decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html');if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]});r.end(fs.readFileSync(f))}).listen(8140);
+(async()=>{const b=await pp.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}),pg=await b.newPage(),errs=[],out=[];let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('BAD',m)}else console.log('ok',m)};
+pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>m.type()==='error'&&!/ERR_FAILED|404/.test(m.text())&&errs.push(m.text()));
+await pg.setRequestInterception(true);pg.on('request',r=>{const u=r.url();if(/^(http:\/\/localhost|blob|data)/.test(u))return r.continue();const lib=[['pdf-lib.min','pdf-lib/dist/pdf-lib.min.js'],['fontkit','@pdf-lib/fontkit/dist/fontkit.umd.min.js']].find(x=>u.includes(x[0]));if(lib)return r.respond({contentType:'text/javascript',body:fs.readFileSync(L+'/'+lib[1])});out.push(u);r.abort()});
+await pg.evaluateOnNewDocument(()=>{window.made=[];window.claude={use:async n=>n==='downloads'?{save:async f=>{made.push(f.filename)}}:Promise.reject()}});
+const W=t=>new Promise(r=>setTimeout(r,t)),go=async()=>{await pg.goto('http://localhost:8140/',{waitUntil:'load'});await W(1200)},set=(id,v)=>pg.evaluate((id,v)=>{const e=document.getElementById(id);e.closest('details.part').open=true;e.value=v;for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))},id,v),txt=s=>pg.$eval(s,e=>e.innerText),click=s=>pg.$eval(s,e=>e.click());
+const settle=()=>W(400),isOpen=()=>pg.$eval('body',()=>!!document.getElementById('proof')?.open);
+await pg.setViewport({width:1280,height:900});await go();
+await click('#mine');await settle();await set('date','2027-01-10');await settle();
+for(const [k,v] of Object.entries({church:'Saint Aidan’s',celebrant:'The Rev. Anna Reed',preacher:'The Rev. Anna Reed',priest:'The Rev. Anna Reed',bishop:'The Rt. Rev. Samuel Ellis',lectors:'Ruth Kim',news:'Bring socks next Sunday.',praySick:'Tom Hale'}))await set(k,v);await settle();
+ok(/no earlier bulletin/.test(await txt('#against')),'says there is nothing to compare with');
+await click('[data-file=pages]');await W(3500);ok(!await isOpen()&&(await pg.evaluate(()=>made.length))===1,'a clean bulletin is made with no question: '+await txt('#msg'));
+await click('#next');await W(900);const c=await txt('#checks');ok(/January 10/.test(await txt('#against')),'compared with last week');ok(/lectors are the same/.test(c)&&/next Sunday/.test(c),'finds what is left from last week');
+await set('lectors','Ruth Kimm');await set('news','Supper is Sunday, January 25, at 6 p.m.\nBring socks next Sunday.');await settle();
+await click('[data-file=pages]');await W(700);ok(await isOpen(),'asks before printing');ok((await pg.evaluate(()=>made.length))===1,'nothing made yet');if(SH)await pg.screenshot({path:SH+'/ask.png'});
+await click('#proof-list [data-see]');await settle();ok(!await isOpen()&&await pg.evaluate(()=>document.activeElement.id)==='news','Show me opens the field: '+await pg.evaluate(()=>document.activeElement.id));
+await click('[data-file=pages]');await W(500);await click('[data-end=no]');await settle();ok((await pg.evaluate(()=>made.length))===1,'going back makes nothing');
+await click('[data-file=pages]');await W(500);await pg.keyboard.press('Escape');await settle();ok(!await isOpen()&&(await pg.evaluate(()=>made.length))===1,'Escape makes nothing');
+if(SH){await pg.evaluate(()=>{document.querySelector('#tally').scrollIntoView();scrollBy(0,-110)});await settle();await pg.screenshot({path:SH+'/panel.png'})}
+await set('news','Supper is Sunday, January 24, at 6 p.m.');await set('lectors','Ruth Kim, Al Roe');await set('praySick','Tom Hale, Jo');await settle();
+let n=0;while(n++<30&&await pg.evaluate(()=>{const b=[...document.querySelectorAll('#checks .look [data-okay]')][0];b?.click();return !!b}));ok(/Nothing to fix$/.test(await txt('#tally')),'ticks clear the list: '+await txt('#tally'));
+await go();ok(/Nothing to fix$/.test(await txt('#tally')),'ticks are kept');
+await click('[data-file=pages]');await W(3000);ok(!await isOpen()&&(await pg.evaluate(()=>made.length))===1,'no question when all is checked');
+await set('news','Supper is Sunday, January 25.');await settle();await click('[data-file=booklet]');await W(500);await click('[data-end=yes]');await W(3000);ok((await pg.evaluate(()=>made.length))===2,'made anyway when the person says so');
+await set('gospelText','In the beginning was the Word, and the Word was with God, and the Word was God. The same was in the beginning with God. All things were made by him; and without him was not any thing made that was made. In him was life; and the life was the light of men. And the light shineth in darkness; and the darkness comprehended it not. There was a man sent from God, whose name was John.');await set('trans','nrsvue');await W(900);ok(/Gospel reads like John 1:/.test(await txt('#checks')),'finds a pasted lesson from another day');
+await pg.setViewport({width:390,height:844,isMobile:true,hasTouch:true});await go();await click('[data-tab=files]');await settle();ok(await pg.evaluate(()=>document.documentElement.scrollWidth<=390),'fits a phone');if(SH){await pg.evaluate(()=>document.querySelector('#tally').scrollIntoView());await pg.screenshot({path:SH+'/phone.png'})}
+await click('#checks .fix [data-see]');await settle();ok(await pg.evaluate(()=>document.body.dataset.view==='edit'&&['news','gospelText'].includes(document.activeElement.id)),'Show me works on a phone');
+await click('[data-file=pages]');await W(700);if(SH)await pg.screenshot({path:SH+'/phone-ask.png'});ok(await pg.evaluate(()=>document.getElementById('proof').scrollWidth<=390),'question fits a phone');
+console.log('outside addresses asked for:',[...new Set(out.map(u=>new URL(u).host))]);ok(!errs.length,'no page errors '+errs.join(' | '));console.log(bad,'bad');await b.close();srv.close();process.exitCode=bad?1:0})().catch(e=>{console.error(e);process.exit(1)});
