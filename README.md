@@ -6,16 +6,18 @@ Makes church bulletins for Episcopal congregations, following the 1979 Book of C
 
 ## Download
 
-Open **[the latest release](../../releases/latest)** and choose one file under Assets.
+For Windows or Mac, open **[Releases](../../releases)** and choose one file under Assets. For the browser version, use the link in the table.
 
 | Your computer | File |
 | --- | --- |
 | Windows 10 or 11 | `Episcopal-Bulletin-Maker-Windows` |
 | Mac with an Apple chip (M1 or newer) | `Episcopal-Bulletin-Maker-Mac-Apple-chip` |
 | Mac with an Intel chip | `Episcopal-Bulletin-Maker-Mac-Intel` |
-| Any computer, opens in a browser | `Episcopal-Bulletin-Maker-One-File` |
+| Any computer, opens in a browser | [`Episcopal-Bulletin-Maker-One-File`](../../raw/main/download/Episcopal-Bulletin-Maker-One-File-1.4.1.zip) |
 
 **Windows:** right-click the zip and choose Extract All, open the folder and double-click Episcopal Bulletin Maker. If Windows says it protected your PC, click More info, then Run anyway.
+
+**Browser version:** open the zip, then open the file inside it. It works in Chrome, Edge, Safari or Firefox.
 
 **Mac:** open the zip, then open the program. If your Mac blocks it, go to System Settings, Privacy & Security, and click Open Anyway.
 

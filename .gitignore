@@ -5,3 +5,4 @@ desktop/src/page/
 *.zip
 *.exe
 .DS_Store
+!download/*.zip
